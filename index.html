@@ -1,0 +1,252 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>My Task Manager</title>
+
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: Arial, sans-serif;
+        }
+
+        body {
+            min-height: 100vh;
+            background: linear-gradient(135deg, #e0c3fc, #8ec5fc);
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            padding: 20px;
+        }
+
+        .container {
+            width: 100%;
+            max-width: 500px;
+            background: white;
+            padding: 30px;
+            border-radius: 15px;
+            box-shadow: 0 8px 25px rgba(0,0,0,0.15);
+        }
+
+        h1 {
+            text-align: center;
+            color: #6542a6;
+            margin-bottom: 25px;
+        }
+
+        .input-section {
+            display: flex;
+            gap: 10px;
+            margin-bottom: 20px;
+        }
+
+        input {
+            flex: 1;
+            min-width: 0;
+            padding: 12px;
+            border: 1px solid #ccc;
+            border-radius: 8px;
+            font-size: 15px;
+        }
+
+        button {
+            border: none;
+            padding: 10px 14px;
+            border-radius: 7px;
+            cursor: pointer;
+            font-weight: bold;
+        }
+
+        .add-btn {
+            background: #7652c8;
+            color: white;
+        }
+
+        .add-btn:hover {
+            background: #5834a5;
+        }
+
+        ul {
+            list-style: none;
+        }
+
+        li {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            background: #f5f0ff;
+            padding: 12px;
+            margin-bottom: 10px;
+            border-radius: 8px;
+        }
+
+        .task-title {
+            flex: 1;
+            overflow-wrap: anywhere;
+        }
+
+        .completed {
+            text-decoration: line-through;
+            color: gray;
+        }
+
+        .complete-btn {
+            background: #4caf50;
+            color: white;
+        }
+
+        .delete-btn {
+            background: #e74c3c;
+            color: white;
+        }
+
+        .empty-message {
+            text-align: center;
+            color: #888;
+            margin-top: 20px;
+        }
+
+        .task-count {
+            text-align: center;
+            color: #6542a6;
+            margin-top: 15px;
+        }
+
+        @media (max-width: 420px) {
+            .container {
+                padding: 20px;
+            }
+
+            li {
+                flex-wrap: wrap;
+            }
+        }
+    </style>
+</head>
+
+<body>
+
+    <div class="container">
+
+        <h1>My Task Manager</h1>
+
+        <div class="input-section">
+            <input
+                type="text"
+                id="taskInput"
+                placeholder="Enter your task..."
+            >
+
+            <button class="add-btn" onclick="addTask()">
+                Add Task
+            </button>
+        </div>
+
+        <ul id="taskList"></ul>
+
+        <p class="empty-message" id="emptyMessage">
+            No tasks yet. Add your first task!
+        </p>
+
+        <p class="task-count" id="taskCount"></p>
+
+    </div>
+
+    <script>
+        let tasks = JSON.parse(localStorage.getItem("tasks")) || [];
+
+        function saveTasks() {
+            localStorage.setItem("tasks", JSON.stringify(tasks));
+        }
+
+        function addTask() {
+            const input = document.getElementById("taskInput");
+            const title = input.value.trim();
+
+            if (title === "") {
+                alert("Please enter a task!");
+                return;
+            }
+
+            tasks.push({
+                title: title,
+                completed: false
+            });
+
+            saveTasks();
+            input.value = "";
+            displayTasks();
+        }
+
+        function displayTasks() {
+            const taskList = document.getElementById("taskList");
+            const emptyMessage = document.getElementById("emptyMessage");
+            const taskCount = document.getElementById("taskCount");
+
+            taskList.innerHTML = "";
+
+            tasks.forEach((task, index) => {
+                const li = document.createElement("li");
+
+                const span = document.createElement("span");
+                span.textContent = task.title;
+                span.className = "task-title";
+
+                if (task.completed) {
+                    span.classList.add("completed");
+                }
+
+                const completeBtn = document.createElement("button");
+                completeBtn.textContent = task.completed ? "Undo" : "Done";
+                completeBtn.className = "complete-btn";
+
+                completeBtn.onclick = function() {
+                    tasks[index].completed = !tasks[index].completed;
+                    saveTasks();
+                    displayTasks();
+                };
+
+                const deleteBtn = document.createElement("button");
+                deleteBtn.textContent = "Delete";
+                deleteBtn.className = "delete-btn";
+
+                deleteBtn.onclick = function() {
+                    tasks.splice(index, 1);
+                    saveTasks();
+                    displayTasks();
+                };
+
+                li.appendChild(span);
+                li.appendChild(completeBtn);
+                li.appendChild(deleteBtn);
+
+                taskList.appendChild(li);
+            });
+
+            emptyMessage.style.display =
+                tasks.length === 0 ? "block" : "none";
+
+            const completed = tasks.filter(task => task.completed).length;
+
+            taskCount.textContent =
+                "Total: " + tasks.length +
+                " | Completed: " + completed +
+                " | Pending: " + (tasks.length - completed);
+        }
+
+        document.getElementById("taskInput")
+            .addEventListener("keydown", function(event) {
+                if (event.key === "Enter") {
+                    addTask();
+                }
+            });
+
+        displayTasks();
+    </script>
+
+</body>
+</html>
